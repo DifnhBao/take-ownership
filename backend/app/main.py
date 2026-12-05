@@ -21,6 +21,8 @@ from .models import (
     OrderItemResponse,
 )
 from .rules import calculate_shipping, validate_stock
+from .seed_data import seed_database
+from pydantic import ValidationError
 
 
 engine = get_engine()
@@ -30,7 +32,6 @@ engine = get_engine()
 async def lifespan(app: FastAPI):
     """Initialize database on startup."""
     if not inspect(engine).has_table('products'):
-        from seed import seed_database
         seed_database(engine)
     else:
         init_db(engine)
@@ -101,19 +102,21 @@ def create_product(product: ProductCreate):
 @app.put("/api/products/{product_id}", response_model=Product)
 def update_product(product_id: int, product: ProductUpdate):
     """Update product."""
-    updates = {k: v for k, v in product.model_dump().items() if v is not None}
-    if not updates:
-        return get_product(product_id)
-    
-    with engine.connect() as conn:
-        query = update(products).where(products.c.id == product_id).values(**updates)
-        result = conn.execute(query)
-        conn.commit()
-        
-        if result.rowcount == 0:
+    updates = product.model_dump(exclude_unset=True)
+    with engine.begin() as conn:
+        current = conn.execute(select(products).where(products.c.id == product_id)).fetchone()
+        if current is None:
             raise HTTPException(status_code=404, detail="Product not found")
-        
-        return get_product(product_id)
+        merged = dict(current._mapping)
+        merged.update(updates)
+        try:
+            validated = ProductCreate.model_validate(merged)
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if updates:
+            conn.execute(update(products).where(products.c.id == product_id).values(**validated.model_dump()))
+        row = conn.execute(select(products).where(products.c.id == product_id)).fetchone()
+        return dict(row._mapping)
 
 
 @app.delete("/api/products/{product_id}")
@@ -288,14 +291,20 @@ def update_order_status(order_id: int, status_update: OrderStatusUpdate):
         
         old_status = current_order.status
         new_status = status_update.status
+        if old_status == "Cancelled" and new_status != "Cancelled":
+            raise HTTPException(status_code=400, detail="Cancelled orders cannot be reopened")
+        if old_status == new_status:
+            return get_order_by_id(conn, order_id)
         
         # Update status
         update_query = (
             update(orders)
-            .where(orders.c.id == order_id)
+            .where(orders.c.id == order_id, orders.c.status == old_status)
             .values(status=new_status)
         )
-        conn.execute(update_query)
+        result = conn.execute(update_query)
+        if result.rowcount != 1:
+            raise HTTPException(status_code=409, detail="Order status changed; retry")
         
         # Restore stock if changing to Cancelled from non-Cancelled
         if new_status == "Cancelled" and old_status != "Cancelled":
@@ -343,40 +352,5 @@ def seed_endpoint():
     if os.environ.get("DATABASE_URL") != "sqlite:///./test.db":
         raise HTTPException(status_code=403, detail="Isolated test database required")
 
-    import json
-    from pathlib import Path as P
-    
-    seed_file = P(__file__).parent.parent.parent / "seed" / "seed-products.json"
-    with open(seed_file, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    
-    category_map = {
-        "laptop": "Laptop",
-        "dien-thoai": "Phone",
-        "may-tinh-bang": "Tablet",
-        "phu-kien": "Accessory",
-    }
-    
-    with engine.begin() as conn:
-        conn.execute(delete(order_items))
-        conn.execute(delete(orders))
-        conn.execute(delete(products))
-        
-        for product in data["products"]:
-            category = category_map.get(product["category"], product["category"])
-            pid = int(product["id"].replace("d", ""))
-            conn.execute(
-                insert(products).values(
-                    id=pid,
-                    name=product["name"],
-                    category=category,
-                    grade=product["grade"],
-                    battery=product["battery"],
-                    price=product["price"],
-                    stock=product["stock"],
-                    description=product["description"],
-                    image=product["image"],
-                )
-            )
-    
+    seed_database(engine)
     return {"message": "Database seeded"}

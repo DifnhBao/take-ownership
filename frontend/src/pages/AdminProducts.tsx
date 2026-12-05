@@ -42,6 +42,10 @@ export default function AdminProducts() {
   }
 
   async function handleSave() {
+    if (formData.category !== 'Accessory' && (formData.battery == null || !Number.isInteger(formData.battery) || formData.battery < 0 || formData.battery > 100)) {
+      alert('Battery percentage must be an integer from 0 to 100');
+      return;
+    }
     try {
       if (editing === 'new') {
         await api.createProduct(formData as Omit<Product, 'id'>);
@@ -105,7 +109,10 @@ export default function AdminProducts() {
                 <label>Category *</label>
                 <select
                   value={formData.category || ''}
-                  onChange={(e) => updateField('category', e.target.value as Category)}
+                  onChange={(e) => {
+                    const category = e.target.value as Category;
+                    setFormData((prev) => ({ ...prev, category, battery: category === 'Accessory' ? null : prev.battery }));
+                  }}
                 >
                   <option value="">Select</option>
                   {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
@@ -133,8 +140,10 @@ export default function AdminProducts() {
                   type="number"
                   min="0"
                   max="100"
+                  step="1"
+                  disabled={formData.category === 'Accessory'}
                   value={formData.battery ?? ''}
-                  onChange={(e) => updateField('battery', e.target.value === '' ? null : parseInt(e.target.value))}
+                  onChange={(e) => updateField('battery', e.target.value === '' ? null : Number(e.target.value))}
                 />
               </div>
 

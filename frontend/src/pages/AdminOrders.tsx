@@ -80,6 +80,7 @@ export default function AdminOrders() {
                     <td className="actions">
                       <select
                         value={order.status}
+                        disabled={order.status === 'Cancelled'}
                         onChange={(e) => updateStatus(order.id, e.target.value as OrderStatus)}
                       >
                         {Object.entries(STATUS_LABELS).map(([key, label]) => (

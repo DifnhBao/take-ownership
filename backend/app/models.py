@@ -1,6 +1,6 @@
 """Pydantic models for API."""
 import re
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, field_validator
 from typing import Optional, Literal
 from datetime import datetime
 
@@ -9,18 +9,35 @@ class ProductCreate(BaseModel):
     name: str
     category: Literal["Laptop", "Phone", "Tablet", "Accessory"]
     grade: Literal["A", "B", "C", "Parts"]
-    battery: Optional[int] = None
+    battery: Optional[int] = Field(default=None, ge=0, le=100, strict=True)
     price: int = Field(gt=0)
     stock: int = Field(ge=0)
     description: str
     image: Optional[str] = None
+
+    @field_validator("name", "description")
+    @classmethod
+    def nonblank(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Value must not be blank")
+        return value
+
+    @model_validator(mode="after")
+    def check_battery(self):
+        if self.category == "Accessory":
+            if self.battery is not None:
+                raise ValueError("Accessories must not have a battery percentage")
+        elif self.battery is None:
+            raise ValueError("Battery percentage is required for this category")
+        return self
 
 
 class ProductUpdate(BaseModel):
     name: Optional[str] = None
     category: Optional[Literal["Laptop", "Phone", "Tablet", "Accessory"]] = None
     grade: Optional[Literal["A", "B", "C", "Parts"]] = None
-    battery: Optional[int] = None
+    battery: Optional[int] = Field(default=None, ge=0, le=100, strict=True)
     price: Optional[int] = Field(None, gt=0)
     stock: Optional[int] = Field(None, ge=0)
     description: Optional[str] = None
