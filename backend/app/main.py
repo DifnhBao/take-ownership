@@ -1,4 +1,5 @@
 """FastAPI application for Take Ownership shop."""
+import os
 import secrets
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
@@ -328,6 +329,11 @@ def get_admin_overview():
 @app.post("/api/admin/seed")
 def seed_endpoint():
     """Seed or reset database — used by E2E tests."""
+    if os.environ.get("TAKE_OWNERSHIP_TEST") != "1":
+        raise HTTPException(status_code=403, detail="Test endpoint disabled")
+    if os.environ.get("DATABASE_URL") != "sqlite:///./test.db":
+        raise HTTPException(status_code=403, detail="Isolated test database required")
+
     import json
     from pathlib import Path as P
     

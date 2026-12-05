@@ -16,15 +16,16 @@ export default defineConfig({
     {
       command: 'cd .. && npm run dev:backend',
       port: 8000,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       env: {
-        DATABASE_URL: 'sqlite:///./test.db'
+        DATABASE_URL: 'sqlite:///./test.db',
+        TAKE_OWNERSHIP_TEST: '1'
       }
     },
     {
       command: 'cd ../frontend && npm run dev',
       port: 5173,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
     }
   ],
 });

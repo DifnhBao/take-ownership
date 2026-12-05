@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { Order } from '../api';
 import { formatMoney } from '../utils';
 import './Confirmation.css';
@@ -9,8 +9,7 @@ export default function Confirmation() {
   const order = location.state?.order as Order | undefined;
 
   if (!order) {
-    navigate('/');
-    return null;
+    return <Navigate to="/" replace />;
   }
 
   return (

@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test';
 test.describe('Order Flow', () => {
   test.beforeEach(async ({ request, page }) => {
     // Reset database before each test
-    await request.post('http://localhost:8000/api/admin/seed');
+    const reset = await request.post('http://localhost:8000/api/admin/seed');
+    expect(reset.ok()).toBeTruthy();
     await page.goto('/');
     await page.waitForLoadState('networkidle');
   });

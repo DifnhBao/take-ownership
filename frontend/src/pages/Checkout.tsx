@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { api, type OrderItem } from '../api';
 import { getCart, clearCart } from '../cart';
 import { formatMoney, calculateShipping, calculateTotal, validatePhone, validateEmail } from '../utils';
@@ -7,7 +7,7 @@ import './Checkout.css';
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const cart = getCart();
+  const [cart] = useState(getCart);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -16,8 +16,7 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false);
 
   if (cart.length === 0) {
-    navigate('/cart');
-    return null;
+    return <Navigate to="/cart" replace />;
   }
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -59,7 +58,7 @@ export default function Checkout() {
       );
 
       clearCart();
-      navigate('/confirmation', { state: { order } });
+      navigate('/confirmation', { state: { order }, replace: true });
     } catch (error: any) {
       alert(error.message || 'Failed to place order');
     } finally {
