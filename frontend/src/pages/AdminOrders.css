@@ -1,0 +1,36 @@
+.orders-table {
+  overflow-x: auto;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.status-new {
+  background: var(--info);
+  color: white;
+}
+
+.status-shipping {
+  background: var(--secondary);
+  color: var(--midnight);
+}
+
+.status-completed {
+  background: var(--primary);
+  color: var(--midnight);
+}
+
+.status-cancelled {
+  background: var(--sea-mist);
+  color: var(--midnight);
+}
+
+.actions select {
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}

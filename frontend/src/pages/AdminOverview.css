@@ -1,0 +1,33 @@
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.overview-card {
+  text-align: center;
+}
+
+.overview-card h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: var(--sea-mist);
+}
+
+.metric {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--midnight);
+  margin-bottom: 0.5rem;
+}
+
+.metric-label {
+  font-size: 0.875rem;
+  color: var(--sea-mist);
+}
+
+.low-stock-section h2 {
+  margin-bottom: 1rem;
+}

@@ -1,0 +1,28 @@
+.page {
+  min-height: calc(100vh - 80px);
+  padding: 2rem 0;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.search-input {
+  grid-column: 1 / 2;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.loading, .no-results {
+  text-align: center;
+  padding: 3rem;
+  color: var(--sea-mist);
+  font-size: 1.125rem;
+}

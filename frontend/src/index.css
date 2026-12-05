@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --primary: #06D6A0;
+  --secondary: #FFC145;
+  --tertiary: #F78C6B;
+  --info: #118AB2;
+  --alert: #EF476F;
+  --midnight: #073B4C;
+  --sea-mist: #CDD8DB;
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  
+  --primary-dark: #05B485;
+  --secondary-dark: #E5A830;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--midnight);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--midnight);
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+button {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--primary);
+  color: var(--midnight);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+button.secondary {
+  background: var(--secondary);
+  color: var(--midnight);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--secondary-dark);
+}
+
+button.alert {
+  background: var(--alert);
+  color: white;
+}
+
+button.alert:hover:not(:disabled) {
+  background: #D23659;
+}
+
+button.outline {
+  background: transparent;
+  border: 2px solid var(--midnight);
+  color: var(--midnight);
+}
+
+button.outline:hover:not(:disabled) {
+  background: var(--midnight);
+  color: white;
+}
+
+input, select, textarea {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 1rem;
+  padding: 0.75rem;
+  border: 2px solid var(--sea-mist);
+  border-radius: 8px;
+  background: white;
+  color: var(--midnight);
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+input.error, select.error, textarea.error {
+  border-color: var(--alert);
+}
+
+a {
+  color: var(--info);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.error-text {
+  color: var(--alert);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}

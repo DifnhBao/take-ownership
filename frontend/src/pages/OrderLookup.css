@@ -1,0 +1,83 @@
+.order-lookup-page {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: flex-start;
+  padding: 3rem 0;
+}
+
+.lookup-panel {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.lookup-panel h1 {
+  margin-bottom: 0.5rem;
+}
+
+.lookup-panel > p {
+  margin-bottom: 2rem;
+  color: var(--sea-mist);
+}
+
+.lookup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.orders-result {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--sea-mist);
+}
+
+.orders-list h2 {
+  margin-bottom: 1.5rem;
+}
+
+.order-item {
+  background: var(--bg);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.order-code {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.order-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.order-date {
+  color: var(--sea-mist);
+}
+
+.order-total {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.order-item-row {
+  font-size: 0.875rem;
+  color: var(--midnight);
+}
