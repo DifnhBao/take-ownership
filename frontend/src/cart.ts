@@ -1,5 +1,5 @@
 export interface CartItem {
-  product_id: number;
+  product_id: string;
   quantity: number;
   name: string;
   price: number;
@@ -11,7 +11,14 @@ const CART_KEY = 'take_ownership_cart';
 
 export function getCart(): CartItem[] {
   const stored = localStorage.getItem(CART_KEY);
-  return stored ? JSON.parse(stored) : [];
+  if (!stored) return [];
+  try {
+    const items = JSON.parse(stored) as CartItem[];
+    if (!Array.isArray(items)) return [];
+    return items.map(item => ({ ...item, product_id: typeof item.product_id === 'number' ? `d${String(item.product_id).padStart(2, '0')}` : item.product_id }));
+  } catch {
+    return [];
+  }
 }
 
 export function saveCart(items: CartItem[]): void {
@@ -32,7 +39,7 @@ export function addToCart(item: Omit<CartItem, 'quantity'>, quantity = 1): void 
   window.dispatchEvent(new Event('cart-updated'));
 }
 
-export function updateCartQuantity(product_id: number, quantity: number): void {
+export function updateCartQuantity(product_id: string, quantity: number): void {
   const cart = getCart();
   const item = cart.find((i) => i.product_id === product_id);
   
@@ -47,7 +54,7 @@ export function updateCartQuantity(product_id: number, quantity: number): void {
   }
 }
 
-export function removeFromCart(product_id: number): void {
+export function removeFromCart(product_id: string): void {
   const cart = getCart().filter((i) => i.product_id !== product_id);
   saveCart(cart);
   window.dispatchEvent(new Event('cart-updated'));

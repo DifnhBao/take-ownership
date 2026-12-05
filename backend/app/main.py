@@ -19,6 +19,7 @@ from .models import (
     AdminOverview,
     CustomerInfo,
     OrderItemResponse,
+    internal_product_id,
 )
 from .rules import calculate_shipping, validate_stock
 from .seed_data import seed_database
@@ -77,8 +78,12 @@ def list_products(search: str = "", category: str = "", grade: str = ""):
 
 
 @app.get("/api/products/{product_id}", response_model=Product)
-def get_product(product_id: int):
+def get_product(product_id: str):
     """Get single product."""
+    try:
+        product_id = internal_product_id(product_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Product not found") from exc
     with engine.connect() as conn:
         query = select(products).where(products.c.id == product_id)
         result = conn.execute(query).fetchone()
@@ -100,8 +105,12 @@ def create_product(product: ProductCreate):
 
 
 @app.put("/api/products/{product_id}", response_model=Product)
-def update_product(product_id: int, product: ProductUpdate):
+def update_product(product_id: str, product: ProductUpdate):
     """Update product."""
+    try:
+        product_id = internal_product_id(product_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Product not found") from exc
     updates = product.model_dump(exclude_unset=True)
     with engine.begin() as conn:
         current = conn.execute(select(products).where(products.c.id == product_id)).fetchone()
@@ -120,8 +129,12 @@ def update_product(product_id: int, product: ProductUpdate):
 
 
 @app.delete("/api/products/{product_id}")
-def delete_product(product_id: int):
+def delete_product(product_id: str):
     """Delete product."""
+    try:
+        product_id = internal_product_id(product_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Product not found") from exc
     with engine.connect() as conn:
         query = delete(products).where(products.c.id == product_id)
         result = conn.execute(query)
@@ -330,7 +343,7 @@ def get_admin_overview():
         orders_query = select(orders).where(orders.c.status != "Cancelled")
         orders_rows = conn.execute(orders_query).fetchall()
         revenue = sum(row.total for row in orders_rows)
-        order_count = len(orders_rows)
+        order_count = len(conn.execute(select(orders.c.id)).fetchall())
         
         # Get low stock items (stock <= 3)
         low_stock_query = select(products).where(products.c.stock <= 3)

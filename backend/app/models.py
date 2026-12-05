@@ -3,6 +3,23 @@ import re
 from pydantic import BaseModel, Field, model_validator, field_validator
 from typing import Optional, Literal
 from datetime import datetime
+from pathlib import Path
+
+
+def public_product_id(value):
+    if isinstance(value, int):
+        return f"d{value:02d}"
+    return value
+
+
+def internal_product_id(value):
+    if isinstance(value, str) and re.fullmatch(r"d[0-9]+", value):
+        return int(value[1:])
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+", value):
+        return int(value)
+    if type(value) is int:
+        return value
+    raise ValueError("Invalid product ID")
 
 
 class ProductCreate(BaseModel):
@@ -14,6 +31,20 @@ class ProductCreate(BaseModel):
     stock: int = Field(ge=0)
     description: str
     image: Optional[str] = None
+
+    @field_validator("image", mode="before")
+    @classmethod
+    def validate_image(cls, value):
+        if value is None or value == "":
+            return None
+        if not isinstance(value, str):
+            raise ValueError("Invalid image path")
+        value = value.removeprefix("/")
+        path = Path(value)
+        images = Path(__file__).resolve().parents[2] / "seed" / "images"
+        if len(path.parts) != 2 or path.parts[0] != "images" or path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"} or not (images / path.name).is_file():
+            raise ValueError("Choose an existing seed image or no image")
+        return f"images/{path.name}"
 
     @field_validator("name", "description")
     @classmethod
@@ -45,7 +76,13 @@ class ProductUpdate(BaseModel):
 
 
 class Product(BaseModel):
-    id: int
+    id: str
+
+    @field_validator("id", mode="before")
+    @classmethod
+    def format_id(cls, value):
+        return public_product_id(value)
+
     name: str
     category: str
     grade: str
@@ -65,11 +102,23 @@ class CustomerInfo(BaseModel):
 
 class OrderItem(BaseModel):
     product_id: int
+
+    @field_validator("product_id", mode="before")
+    @classmethod
+    def parse_id(cls, value):
+        return internal_product_id(value)
+
     quantity: int = Field(gt=0)
 
 
 class OrderItemResponse(BaseModel):
-    product_id: int
+    product_id: str
+
+    @field_validator("product_id", mode="before")
+    @classmethod
+    def format_id(cls, value):
+        return public_product_id(value)
+
     product_name: str
     quantity: int
     unit_price: int

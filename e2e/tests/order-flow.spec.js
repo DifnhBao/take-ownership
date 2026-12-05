@@ -18,7 +18,7 @@ test.describe('Order Flow', () => {
     await availableProduct.click();
 
     // Product page
-    await expect(page).toHaveURL(/\/product\/\d+/);
+    await expect(page).toHaveURL(/\/product\/d\d+/);
     await expect(page.locator('[data-testid="product-name"]')).toBeVisible();
 
     // Add to cart
@@ -29,6 +29,7 @@ test.describe('Order Flow', () => {
 
     // Cart shows item
     await expect(page.locator('[data-testid="cart-item"]')).toHaveCount(1);
+    await expect(page.locator('[data-testid="cart-count"]')).toHaveText('1');
 
     // Proceed to checkout
     await page.locator('[data-testid="checkout-button"]').click();
@@ -53,5 +54,6 @@ test.describe('Order Flow', () => {
 
     // Total displayed
     await expect(page.locator('[data-testid="order-total"]')).toBeVisible();
+    await expect(page.locator('[data-testid="cart-count"]')).toHaveText('0');
   });
 });

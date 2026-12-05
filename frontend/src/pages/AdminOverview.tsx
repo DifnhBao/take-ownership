@@ -42,7 +42,7 @@ export default function AdminOverview() {
           <div className="overview-card panel">
             <h2>Revenue</h2>
             <p className="metric mono">{formatMoney(data.revenue)}</p>
-            <span className="metric-label">Total from all orders</span>
+            <span className="metric-label">Total from non-cancelled orders</span>
           </div>
 
           <div className="overview-card panel">

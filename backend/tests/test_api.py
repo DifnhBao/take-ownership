@@ -42,6 +42,7 @@ def stock(client, pid=1):
 def test_fresh_database_and_filters(client):
     products = client.get("/api/products").json()
     assert len(products) == 10
+    assert {p["id"] for p in products} == {f"d{i:02d}" for i in range(1, 11)}
     assert client.get("/api/orders").json() == []
     assert len(client.get("/api/products", params={"search": "macbook"}).json()) == 1
     assert len(client.get("/api/products", params={"category": "Laptop"}).json()) == 3
@@ -77,13 +78,14 @@ def test_reject_unavailable_stock(client, pid, quantity):
 
 
 def test_order_shipping_lookup_and_cancel_once(client):
-    response = client.post("/api/orders", json=payload(9, 2))
+    response = client.post("/api/orders", json=payload("d09", 2))
     assert response.status_code == 200, response.text
     order = response.json()
     assert order["order_code"].startswith("TO-")
     assert order["shipping_fee"] == 30000
     assert order["total"] == 410000
     assert order["status"] == "New"
+    assert order["items"][0]["product_id"] == "d09"
     assert stock(client, 9) == 28
     assert client.get("/api/orders", params={"phone": "0901234567"}).json()[0]["id"] == order["id"]
     path = f"/api/orders/{order['id']}/status"
@@ -93,6 +95,7 @@ def test_order_shipping_lookup_and_cancel_once(client):
     assert client.put(path, json={"status": "New"}).status_code == 400
     assert stock(client, 9) == 30
     assert client.get("/api/admin/overview").json()["revenue"] == 0
+    assert client.get("/api/admin/overview").json()["order_count"] == 1
 
 
 @pytest.mark.parametrize("battery", [None, -1, 101, 12.5])
@@ -105,6 +108,7 @@ def test_product_create_and_edit(client):
     response = client.post("/api/products", json=product_payload())
     assert response.status_code == 200, response.text
     pid = response.json()["id"]
+    assert pid.startswith("d")
     path = f"/api/products/{pid}"
     assert client.put(path, json={"battery": 101}).status_code == 422
     assert client.put(path, json={"category": "Accessory"}).status_code == 422
@@ -118,3 +122,11 @@ def test_restart_does_not_reset_existing_data(client):
     assert client.put("/api/products/1", json={"stock": 2}).status_code == 200
     with TestClient(main.app) as restarted:
         assert stock(restarted) == 2
+
+
+def test_admin_image_validation(client):
+    assert client.post("/api/products", json=product_payload(image="images/missing.jpg")).status_code == 422
+    response = client.post("/api/products", json=product_payload(image="/images/macbook-air-m1.jpg"))
+    assert response.status_code == 200, response.text
+    assert response.json()["image"] == "images/macbook-air-m1.jpg"
+    assert client.get("/images/macbook-air-m1.jpg").status_code == 200

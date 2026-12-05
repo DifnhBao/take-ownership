@@ -23,7 +23,7 @@ export default function Header() {
             <Link to="/">Store</Link>
             <Link to="/orders">Track Order</Link>
             <Link to="/cart" className="cart-link" data-testid="cart-link">
-              Cart {cartCount > 0 && <span className="cart-badge mono" data-testid="cart-count">{cartCount}</span>}
+              Cart <span className="cart-badge mono" data-testid="cart-count">{cartCount}</span>
             </Link>
             <Link to="/admin/products">Admin</Link>
           </nav>

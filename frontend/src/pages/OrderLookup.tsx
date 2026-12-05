@@ -86,7 +86,7 @@ export default function OrderLookup() {
                       <div className="order-items">
                         {order.items.map((item, idx) => (
                           <div key={idx} className="order-item-row">
-                            <span>Product #{item.product_id} × {item.quantity}</span>
+                            <span>{item.product_name || item.product_id} × {item.quantity}</span>
                           </div>
                         ))}
                       </div>

@@ -21,7 +21,7 @@ describe('cart operations', () => {
 
   it('adds items to cart', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test Product',
       price: 100000,
       image: null,
@@ -36,7 +36,7 @@ describe('cart operations', () => {
 
   it('increases quantity for existing item', () => {
     const item = {
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test',
       price: 100000,
       image: null,
@@ -53,7 +53,7 @@ describe('cart operations', () => {
 
   it('respects stock limit when adding', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test',
       price: 100000,
       image: null,
@@ -66,46 +66,46 @@ describe('cart operations', () => {
 
   it('updates quantity', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test',
       price: 100000,
       image: null,
       stock: 10,
     }, 2);
 
-    updateCartQuantity(1, 5);
+    updateCartQuantity('d01', 5);
     expect(getCart()[0].quantity).toBe(5);
   });
 
   it('removes item when quantity is 0', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test',
       price: 100000,
       image: null,
       stock: 10,
     }, 2);
 
-    updateCartQuantity(1, 0);
+    updateCartQuantity('d01', 0);
     expect(getCart()).toHaveLength(0);
   });
 
   it('removes item from cart', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test',
       price: 100000,
       image: null,
       stock: 10,
     });
 
-    removeFromCart(1);
+    removeFromCart('d01');
     expect(getCart()).toHaveLength(0);
   });
 
   it('calculates cart total', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test 1',
       price: 100000,
       image: null,
@@ -113,7 +113,7 @@ describe('cart operations', () => {
     }, 2);
 
     addToCart({
-      product_id: 2,
+      product_id: 'd02',
       name: 'Test 2',
       price: 50000,
       image: null,
@@ -125,7 +125,7 @@ describe('cart operations', () => {
 
   it('clears cart', () => {
     addToCart({
-      product_id: 1,
+      product_id: 'd01',
       name: 'Test',
       price: 100000,
       image: null,

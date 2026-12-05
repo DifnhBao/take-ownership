@@ -7,7 +7,7 @@ import './AdminProducts.css';
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<number | 'new' | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<Product>>({});
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function AdminProducts() {
     try {
       if (editing === 'new') {
         await api.createProduct(formData as Omit<Product, 'id'>);
-      } else if (typeof editing === 'number') {
+      } else if (editing !== null) {
         await api.updateProduct(editing, formData);
       }
       await loadProducts();
@@ -59,7 +59,7 @@ export default function AdminProducts() {
     }
   }
 
-  async function handleDelete(id: number, name: string) {
+  async function handleDelete(id: string, name: string) {
     if (!confirm(`Delete "${name}"?`)) return;
     try {
       await api.deleteProduct(id);
@@ -178,12 +178,22 @@ export default function AdminProducts() {
 
               <div className="form-field full-width">
                 <label>Image Path</label>
-                <input
-                  type="text"
-                  value={formData.image || ''}
+                <select
+                  value={(formData.image || '').replace(/^\//, '')}
                   onChange={(e) => updateField('image', e.target.value || null)}
-                  placeholder="/images/filename.jpg"
-                />
+                >
+                  <option value="">No image</option>
+                  <option value="images/macbook-air-m1.jpg">macbook-air-m1.jpg</option>
+                  <option value="images/thinkpad-t14.jpg">thinkpad-t14.jpg</option>
+                  <option value="images/dell-xps-13.jpg">dell-xps-13.jpg</option>
+                  <option value="images/iphone-13-pro.jpg">iphone-13-pro.jpg</option>
+                  <option value="images/pixel-6.jpg">pixel-6.jpg</option>
+                  <option value="images/fairphone-4.jpg">fairphone-4.jpg</option>
+                  <option value="images/ipad-9th-generation.jpg">ipad-9th-generation.jpg</option>
+                  <option value="images/galaxy-tab-s8-ultra.jpg">galaxy-tab-s8-ultra.jpg</option>
+                  <option value="images/usb-c-charger-20w.jpg">usb-c-charger-20w.jpg</option>
+                  <option value="images/airpods-pro.jpg">airpods-pro.jpg</option>
+                </select>
               </div>
             </div>
 

@@ -5,7 +5,7 @@ export type Grade = 'A' | 'B' | 'C' | 'Parts';
 export type OrderStatus = 'New' | 'Shipping' | 'Completed' | 'Cancelled';
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   category: Category;
   grade: Grade;
@@ -17,7 +17,8 @@ export interface Product {
 }
 
 export interface OrderItem {
-  product_id: number;
+  product_id: string;
+  product_name?: string;
   quantity: number;
   unit_price?: number;
 }
@@ -58,7 +59,7 @@ export const api = {
     return res.json();
   },
 
-  async getProduct(id: number): Promise<Product> {
+  async getProduct(id: string): Promise<Product> {
     const res = await fetch(`${API_BASE}/api/products/${id}`);
     if (!res.ok) throw new Error('Product not found');
     return res.json();
@@ -74,7 +75,7 @@ export const api = {
     return res.json();
   },
 
-  async updateProduct(id: number, updates: Partial<Product>): Promise<Product> {
+  async updateProduct(id: string, updates: Partial<Product>): Promise<Product> {
     const res = await fetch(`${API_BASE}/api/products/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -84,7 +85,7 @@ export const api = {
     return res.json();
   },
 
-  async deleteProduct(id: number): Promise<void> {
+  async deleteProduct(id: string): Promise<void> {
     const res = await fetch(`${API_BASE}/api/products/${id}`, {
       method: 'DELETE',
     });

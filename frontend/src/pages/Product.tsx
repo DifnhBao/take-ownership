@@ -16,11 +16,11 @@ export default function Product() {
 
   useEffect(() => {
     if (id) {
-      loadProduct(parseInt(id));
+      loadProduct(id);
     }
   }, [id]);
 
-  async function loadProduct(productId: number) {
+  async function loadProduct(productId: string) {
     try {
       const data = await api.getProduct(productId);
       setProduct(data);
