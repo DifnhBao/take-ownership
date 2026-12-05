@@ -1,75 +1,56 @@
-# API Contract - Take Ownership Web Shop
+# API Contract — Take Ownership
 
-Base URL: `http://localhost:8000`
+Base URL: `http://localhost:8000`. Interactive OpenAPI: `/docs`.
 
-## Products
+| Method | Endpoint | Request / response |
+|---|---|---|
+| GET | `/api/products` | Optional `search`, `category`, `grade`; Product[] |
+| GET | `/api/products/{product_id}` | Product |
+| POST | `/api/products` | ProductCreate → Product |
+| PUT | `/api/products/{product_id}` | Partial ProductCreate → Product |
+| DELETE | `/api/products/{product_id}` | Deletion message |
+| POST | `/api/orders` | Customer + items → Order |
+| GET | `/api/orders` | Optional `phone`; Order[], newest first |
+| PUT | `/api/orders/{order_id}/status` | `{status}` → Order |
+| GET | `/api/admin/overview` | `{revenue, order_count, low_stock_items}` |
+| POST | `/api/admin/seed` | Test-only reset; requires test environment and isolated test database |
 
-### GET /api/products
-Query params: `?search=` `&category=` `&grade=`
-Response: `Product[]`
+## Types and rules
 
-### GET /api/products/:id
-Response: `Product`
-
-### POST /api/products
-Body: `{name, category, grade, battery?, price, stock, description, image?}`
-Response: `Product`
-
-### PUT /api/products/:id
-Body: `{name?, category?, grade?, battery?, price?, stock?, description?, image?}`
-Response: `Product`
-
-### DELETE /api/products/:id
-Response: `{message: "Product deleted"}`
-
-## Orders
-
-### POST /api/orders
-Body: `{customer: {name, phone, email, address}, items: [{product_id, quantity}]}`
-Response: `{order_code, total, items, customer, shipping_fee, status, created_at}`
-
-### GET /api/orders
-Query params: `?phone=` (optional)
-Response: `Order[]`
-
-### PUT /api/orders/:id/status
-Body: `{status: "New"|"Shipping"|"Completed"|"Cancelled"}`
-Response: `Order`
-
-### GET /api/admin/overview
-Response: `{revenue, order_count, low_stock_items}`
-
-## Types
-
-```typescript
-Product {
-  id: number
-  name: string
-  category: "Laptop"|"Phone"|"Tablet"|"Accessory"
-  grade: "A"|"B"|"C"|"Parts"
-  battery: number|null  // 0-100 or null for Accessory
-  price: number         // VND
-  stock: number
-  description: string
-  image: string|null    // URL path
+```ts
+interface Product {
+  id: string; // canonical d01, d02, ...; legacy numeric inputs accepted
+  name: string;
+  category: 'Laptop' | 'Phone' | 'Tablet' | 'Accessory';
+  grade: 'A' | 'B' | 'C' | 'Parts';
+  battery: number | null;
+  price: number;
+  stock: number;
+  description: string;
+  image: string | null; // images/<existing seed filename>
 }
-
-Order {
-  id: number
-  order_code: string    // Generated unique code
-  customer: {name, phone, email, address}
-  items: [{product_id, quantity, unit_price}]
-  shipping_fee: number  // 30000 or 0
-  total: number        // subtotal + shipping
-  status: "New"|"Shipping"|"Completed"|"Cancelled"
-  created_at: string   // ISO timestamp
+type ProductCreate = Omit<Product, 'id'>;
+interface Customer { name: string; phone: string; email: string; address: string; }
+interface OrderItemInput { product_id: string | number; quantity: number; }
+interface OrderItem { product_id: string; product_name: string; quantity: number; unit_price: number; }
+interface Order {
+  id: number;
+  order_code: string;
+  customer: Customer;
+  items: OrderItem[];
+  shipping_fee: number;
+  total: number;
+  status: 'New' | 'Shipping' | 'Completed' | 'Cancelled';
+  created_at: string;
 }
 ```
 
-## Images
-Backend serves images from `seed/images/` at `/images/{filename}`
+- Battery is a required integer 0–100 for laptops, phones and tablets; accessories have no battery percentage.
+- Images are optional and limited to existing seed images. Static files are served at `/images/{filename}`.
+- Shipping: free for subtotal ≥ 500,000 VND; otherwise 30,000 VND. Total is calculated server-side.
+- Orders require all four customer fields, valid phone/email and at least one line. Duplicate product lines and insufficient inventory are rejected. Successful orders decrement stock.
+- Cancelled orders restore stock once and cannot be reopened.
+- Overview revenue includes shipping and excludes cancelled orders; order count includes all orders; low stock is ≤ 3.
+- Errors: 400 business rule rejection; 403 protected test reset; 404 missing record; 409 conflicting status update; 422 invalid input; 500 unexpected server failure. FastAPI validation errors use `detail`.
 
-## Errors
-- 400: Bad request (validation, insufficient stock)
-- 404: Not found
-- 500: Server error
+SQLite retains numeric internal product keys while public API product identifiers use canonical strings, preserving existing data.

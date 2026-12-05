@@ -37,3 +37,14 @@
 **Context**: Backend Stream 1 complete. All mandatory + bonus backend features implemented.
 
 ---
+
+## Final release record (participant + ChatGPT)
+
+Recorded: 2026-12-05T17:25:25+07:00. This is a retrospective record, not a fabricated Kiro transcript. Earlier AgentWorks timestamps are preserved as originally recorded; no time-zone correction or commit backdating is attempted.
+
+- Kiro completed parallel frontend and backend implementation, followed by integration work until its 50-credit allowance was exhausted. Checkpoint: `243e35d`.
+- The participant reported 31/32 tests initially: backend 9/9, frontend 22/22, purchase E2E failed.
+- ChatGPT-assisted post-checkpoint work: checkout redirect and isolated E2E fixes (`69169af`); seed/validation/stock safeguards (`9843195`); API regression coverage, cancellation and battery validation; canonical IDs and requirement compliance; Store polish and device comparison (`62700a9`).
+- Latest recorded development run: 49/49 tests, successful frontend production build. Final release gates rerun successfully on `62700a9af9637edd2c3cac084d98c6512f6fb544`. Production npm audit: 0 vulnerabilities reported.
+- No additional Kiro credits used. The participant reported same-day completion permitted; attribution and eligibility limitations are recorded in SUBMISSION.md.
+- Protected inputs `docs/` and `seed/` unchanged relative to `55a2cbc`. See the verification report for manual evidence gaps.

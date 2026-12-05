@@ -1,5 +1,24 @@
 # Challenge: the Take Ownership web shop in 90 minutes with Kiro
 
+<!-- TAKE-OWNERSHIP-RELEASE:BEGIN -->
+## Implemented application — quick start
+
+This repository contains the completed local lab application and its verification artifacts. See [SUBMISSION.md](SUBMISSION.md) for participant details, extras, development provenance and limitations.
+
+Install Node.js 22.12+, Python 3.12, uv and Google Chrome. From the root:
+
+```sh
+npm install
+npm run dev
+```
+
+Open [Store](http://localhost:5173), [Admin](http://localhost:5173/admin/products), or [API docs](http://localhost:8000/docs). The first startup populates a fresh SQLite database with the ten supplied products. All data is local; no sign-in or payment integration is required.
+
+Stop both development servers before running `npm test`. Run `npm run build --workspace frontend` to check the frontend build. `npm run seed` intentionally resets all products and orders to the provided samples. The tests use isolated databases.
+
+See [API contract](API_CONTRACT.md) and [verification report](agentworks-docs/deliver/unit-1/verification-report.md). The original challenge instructions are preserved below.
+<!-- TAKE-OWNERSHIP-RELEASE:END -->
+
 ![Take Ownership Build Challenge, 90 minutes with Kiro, Watch & Build Party Ho Chi Minh City](assets/cover.jpg)
 
 Take Ownership is a shop that sells refurbished laptops, phones and tablets. In this challenge you use **Kiro** with the **AgentWorks** workflow to build their web shop, in **at most 90 minutes**. Clone this repo and build in it.

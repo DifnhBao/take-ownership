@@ -3,7 +3,7 @@
 ## Project Details
 - **Project Kind**: Greenfield
 - **Started On**: 2026-12-05T10:35:00Z
-- **Active Stage**: DEFINE - Workspace Scan
+- **Active Stage**: DELIVER - Build and Verify (automated gates passed; release documentation finalized)
 
 ## Workspace Status
 - **Pre-existing Code**: No
@@ -20,8 +20,8 @@
 - [x] DEFINE - Requirements Analysis
 - [x] DEFINE - Delivery Planning
 - [x] DELIVER - Implementation (Unit 1: Backend Stream Complete)
-- [ ] DELIVER - Implementation (Unit 1: Frontend Stream - awaiting Session 2)
-- [ ] DELIVER - Build and Verify
+- [x] DELIVER - Implementation (Unit 1: Frontend Stream Complete)
+- [x] DELIVER - Build and Verify (automated gates; manual evidence limitations recorded)
 
 ## Level of Detail
 - **Selected**: Lean
@@ -32,3 +32,6 @@
 |---|---|---|
 | Security Essentials | No | Requirements Analysis |
 | Property Testing | No | Requirements Analysis |
+
+## Release verification
+Final automated gates passed. See [verification report](deliver/unit-1/verification-report.md) and [submission](../SUBMISSION.md). Kiro stopped at 50 credits; subsequent work used ChatGPT assistance. Manual coverage limitations remain explicitly recorded.
