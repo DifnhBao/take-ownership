@@ -323,3 +323,45 @@ def get_admin_overview():
             order_count=order_count,
             low_stock_items=low_stock_items,
         )
+
+
+@app.post("/api/admin/seed")
+def seed_endpoint():
+    """Seed or reset database — used by E2E tests."""
+    import json
+    from pathlib import Path as P
+    
+    seed_file = P(__file__).parent.parent.parent / "seed" / "seed-products.json"
+    with open(seed_file, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    
+    category_map = {
+        "laptop": "Laptop",
+        "dien-thoai": "Phone",
+        "may-tinh-bang": "Tablet",
+        "phu-kien": "Accessory",
+    }
+    
+    with engine.begin() as conn:
+        conn.execute(delete(order_items))
+        conn.execute(delete(orders))
+        conn.execute(delete(products))
+        
+        for product in data["products"]:
+            category = category_map.get(product["category"], product["category"])
+            pid = int(product["id"].replace("d", ""))
+            conn.execute(
+                insert(products).values(
+                    id=pid,
+                    name=product["name"],
+                    category=category,
+                    grade=product["grade"],
+                    battery=product["battery"],
+                    price=product["price"],
+                    stock=product["stock"],
+                    description=product["description"],
+                    image=product["image"],
+                )
+            )
+    
+    return {"message": "Database seeded"}

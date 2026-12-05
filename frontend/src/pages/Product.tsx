@@ -50,7 +50,7 @@ export default function Product() {
   if (!product) return <div className="page"><p className="loading">Product not found</p></div>;
 
   const isSoldOut = product.stock === 0;
-  const imageUrl = product.image ? `http://localhost:8000${product.image}` : '';
+  const imageUrl = product.image ? '/' + product.image : '';
 
   return (
     <div className="page product-page">
@@ -65,7 +65,7 @@ export default function Product() {
           </div>
           
           <div className="product-details">
-            <h1>{product.name}</h1>
+            <h1 data-testid="product-name">{product.name}</h1>
             
             <div className="product-price-large mono">{formatMoney(product.price)}</div>
             
@@ -115,7 +115,7 @@ export default function Product() {
                     +
                   </button>
                 </div>
-                <button className="primary add-to-cart-button" onClick={handleAddToCart}>
+                <button className="primary add-to-cart-button" onClick={handleAddToCart} data-testid="add-to-cart">
                   Add to Cart
                 </button>
               </div>

@@ -10,10 +10,10 @@ interface Props {
 
 export default function ProductCard({ product }: Props) {
   const isSoldOut = product.stock === 0;
-  const imageUrl = product.image ? `http://localhost:8000${product.image}` : '';
+  const imageUrl = product.image ? '/' + product.image : '';
 
   return (
-    <Link to={`/product/${product.id}`} className="product-card">
+    <Link to={`/product/${product.id}`} className="product-card" data-testid="product-card">
       <div className="product-image">
         {imageUrl ? (
           <img src={imageUrl} alt={product.name} />

@@ -80,6 +80,7 @@ export default function Checkout() {
               <label htmlFor="name">Name *</label>
               <input
                 id="name"
+                name="name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -92,6 +93,7 @@ export default function Checkout() {
               <label htmlFor="phone">Phone *</label>
               <input
                 id="phone"
+                name="phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -105,6 +107,7 @@ export default function Checkout() {
               <label htmlFor="email">Email *</label>
               <input
                 id="email"
+                name="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -118,6 +121,7 @@ export default function Checkout() {
               <label htmlFor="address">Address *</label>
               <textarea
                 id="address"
+                name="address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 className={errors.address ? 'error' : ''}
@@ -126,7 +130,7 @@ export default function Checkout() {
               {errors.address && <span className="error-text">{errors.address}</span>}
             </div>
 
-            <button type="submit" className="primary" disabled={submitting}>
+            <button type="submit" className="primary" data-testid="place-order" disabled={submitting}>
               {submitting ? 'Placing Order...' : 'Place Order'}
             </button>
           </form>

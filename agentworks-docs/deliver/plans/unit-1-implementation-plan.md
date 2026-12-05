@@ -8,15 +8,15 @@
 ## Steps
 
 ### Backend (Stream 1)
-- [ ] 1. Setup pyproject.toml, uv.lock at root
-- [ ] 2. Create backend/app/main.py - FastAPI app
-- [ ] 3. Create backend/app/db.py - SQLite + SQLAlchemy Core
-- [ ] 4. Create backend/app/models.py - Product, Order models
-- [ ] 5. Create backend/app/routes.py - API endpoints
-- [ ] 6. Create backend/app/rules.py - shipping & stock rules
-- [ ] 7. Create backend/seed.py - load seed-products.json
-- [ ] 8. Create backend/tests/test_rules.py - pytest for shipping/stock
-- [ ] 9. Create root package.json with npm scripts
+- [x] 1. Setup pyproject.toml, uv.lock at root
+- [x] 2. Create backend/app/main.py - FastAPI app
+- [x] 3. Create backend/app/db.py - SQLite + SQLAlchemy Core
+- [x] 4. Create backend/app/models.py - Product, Order models
+- [x] 5. Create backend/app/routes.py - API endpoints (integrated in main.py)
+- [x] 6. Create backend/app/rules.py - shipping & stock rules
+- [x] 7. Create backend/seed.py - load seed-products.json
+- [x] 8. Create backend/tests/test_rules.py - pytest for shipping/stock
+- [x] 9. Create root package.json with npm scripts
 
 ### Frontend (Stream 2)
 - [ ] 1. Setup frontend/ with Vite + React + TypeScript

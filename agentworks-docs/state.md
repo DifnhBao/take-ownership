@@ -19,7 +19,8 @@
 - [x] DEFINE - Workspace Scan
 - [x] DEFINE - Requirements Analysis
 - [x] DEFINE - Delivery Planning
-- [ ] DELIVER - Implementation (Unit 1: Full Web Shop)
+- [x] DELIVER - Implementation (Unit 1: Backend Stream Complete)
+- [ ] DELIVER - Implementation (Unit 1: Frontend Stream - awaiting Session 2)
 - [ ] DELIVER - Build and Verify
 
 ## Level of Detail

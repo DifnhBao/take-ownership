@@ -42,9 +42,9 @@ export default function Cart() {
         <div className="cart-layout">
           <div className="cart-items">
             {cart.map((item) => {
-              const imageUrl = item.image ? `http://localhost:8000${item.image}` : '';
+              const imageUrl = item.image ? '/' + item.image : '';
               return (
-                <div key={item.product_id} className="cart-item panel">
+                <div key={item.product_id} className="cart-item panel" data-testid="cart-item">
                   <div className="cart-item-image">
                     {imageUrl ? (
                       <img src={imageUrl} alt={item.name} />
@@ -120,7 +120,7 @@ export default function Cart() {
               <span className="mono">{formatMoney(total)}</span>
             </div>
             
-            <button className="primary" onClick={() => navigate('/checkout')}>
+            <button className="primary" data-testid="checkout-button" onClick={() => navigate('/checkout')}>
               Proceed to Checkout
             </button>
           </div>

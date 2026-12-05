@@ -55,9 +55,11 @@ order_items = Table(
 )
 
 
-def get_engine(database_url: str = "sqlite:///./shop.db"):
+def get_engine(database_url: str | None = None):
     """Create database engine."""
-    return create_engine(database_url, connect_args={"check_same_thread": False})
+    import os
+    url = database_url or os.environ.get("DATABASE_URL", "sqlite:///./shop.db")
+    return create_engine(url, connect_args={"check_same_thread": False})
 
 
 def init_db(engine):

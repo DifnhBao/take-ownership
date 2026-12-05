@@ -22,12 +22,12 @@ export default function Confirmation() {
           
           <div className="order-code">
             <span>Order Code</span>
-            <span className="mono code-value">{order.order_code}</span>
+            <span className="mono code-value" data-testid="order-code">{order.order_code}</span>
           </div>
 
           <div className="order-total">
             <span>Total</span>
-            <span className="mono total-value">{formatMoney(order.total)}</span>
+            <span className="mono total-value" data-testid="order-total">{formatMoney(order.total)}</span>
           </div>
 
           <p className="confirmation-message">
