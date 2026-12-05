@@ -6,9 +6,9 @@ from sqlalchemy import delete, insert
 from app.db import get_engine, init_db, products, orders, order_items
 
 
-def seed_database():
+def seed_database(engine=None):
     """Load seed data and reset database."""
-    engine = get_engine()
+    engine = engine if engine is not None else get_engine()
     
     # Initialize schema
     init_db(engine)

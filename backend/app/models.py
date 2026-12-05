@@ -1,5 +1,6 @@
 """Pydantic models for API."""
-from pydantic import BaseModel, Field
+import re
+from pydantic import BaseModel, Field, model_validator
 from typing import Optional, Literal
 from datetime import datetime
 
@@ -59,7 +60,27 @@ class OrderItemResponse(BaseModel):
 
 class OrderCreate(BaseModel):
     customer: CustomerInfo
-    items: list[OrderItem]
+    items: list[OrderItem] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_order(self):
+        for field in ("name", "phone", "email", "address"):
+            value = getattr(self.customer, field).strip()
+            if not value:
+                raise ValueError(f"{field} is required")
+            setattr(self.customer, field, value)
+
+        if not re.fullmatch(r"0[0-9]{9}", self.customer.phone):
+            raise ValueError("Invalid phone number")
+
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", self.customer.email):
+            raise ValueError("Invalid email address")
+
+        ids = [item.product_id for item in self.items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Duplicate products in order")
+
+        return self
 
 
 class Order(BaseModel):

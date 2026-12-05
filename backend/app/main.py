@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select, insert, update, delete, and_
+from sqlalchemy import select, insert, update, delete, and_, inspect
 from contextlib import asynccontextmanager
 
 from .db import get_engine, init_db, products, orders, order_items
@@ -29,7 +29,11 @@ engine = get_engine()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize database on startup."""
-    init_db(engine)
+    if not inspect(engine).has_table('products'):
+        from seed import seed_database
+        seed_database(engine)
+    else:
+        init_db(engine)
     yield
 
 
@@ -200,10 +204,15 @@ def create_order(order_data: OrderCreate):
             # Decrement stock
             stock_query = (
                 update(products)
-                .where(products.c.id == item_data.product_id)
+                .where(
+                    products.c.id == item_data.product_id,
+                    products.c.stock >= item_data.quantity,
+                )
                 .values(stock=products.c.stock - item_data.quantity)
             )
-            conn.execute(stock_query)
+            result = conn.execute(stock_query)
+            if result.rowcount != 1:
+                raise HTTPException(status_code=400, detail='Insufficient stock')
         
         # Fetch created order
         return get_order_by_id(conn, order_id)
